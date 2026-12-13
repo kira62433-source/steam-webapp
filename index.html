@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Пополнение Steam</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #1c1c1e);
+            --text-color: var(--tg-theme-text-color, #ffffff);
+            --hint-color: var(--tg-theme-hint-color, #8e8e93);
+            --button-color: var(--tg-theme-button-color, #2c2c2e);
+            --button-text-color: var(--tg-theme-button-text-color, #ffffff);
+            --link-color: var(--tg-theme-link-color, #0a84ff);
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-sizing: border-box;
+        }
+
+        h1 { font-size: 20px; margin-bottom: 5px; }
+        p { color: var(--hint-color); font-size: 14px; margin: 0; }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        input {
+            background-color: var(--button-color);
+            color: var(--text-color);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-amount {
+            background-color: var(--button-color);
+            color: var(--text-color);
+            border: 1px solid var(--hint-color);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-amount.active {
+            border-color: var(--link-color);
+            background-color: rgba(10, 132, 255, 0.1);
+        }
+
+        .btn-main {
+            background-color: var(--link-color);
+            color: #fff;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .btn-main:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Пополнить Steam</h1>
+    <p>Введите логин аккаунта и сумму пополнения.</p>
+
+    <div class="input-group">
+        <label>Логин Steam</label>
+        <input type="text" id="steamLogin" placeholder="Введите логин или ссылку" autocomplete="off">
+    </div>
+
+    <div class="input-group">
+        <label>Сумма в рублях</label>
+        <input type="number" id="steamAmount" placeholder="1000" value="1000">
+    </div>
+
+    <div class="buttons-grid">
+        <div class="btn-amount" onclick="setAmount(500)">₽500</div>
+        <div class="btn-amount active" onclick="setAmount(1000)">₽1,000</div>
+        <div class="btn-amount" onclick="setAmount(2000)">₽2,000</div>
+    </div>
+
+    <button class="btn-main" id="submitBtn" onclick="sendData()">Оплатить</button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Раскрываем на весь экран
+
+        // Устанавливаем цвет заголовка (шапки) в тон теме
+        tg.setHeaderColor('secondary_bg_color');
+
+        const amountInput = document.getElementById('steamAmount');
+        const loginInput = document.getElementById('steamLogin');
+        const buttons = document.querySelectorAll('.btn-amount');
+
+        function setAmount(val) {
+            amountInput.value = val;
+            buttons.forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Убираем активный класс при ручном вводе
+        amountInput.addEventListener('input', () => {
+            buttons.forEach(b => b.classList.remove('active'));
+        });
+
+        function sendData() {
+            const login = loginInput.value.trim();
+            const amount = parseInt(amountInput.value);
+
+            if (!login) {
+                tg.showAlert("Пожалуйста, введите логин Steam.");
+                return;
+            }
+            if (!amount || amount < 100) {
+                tg.showAlert("Минимальная сумма пополнения 100 ₽.");
+                return;
+            }
+
+            // Отправляем данные боту
+            const data = {
+                action: "steam_order",
+                login: login,
+                amount: amount
+            };
+
+            tg.sendData(JSON.stringify(data));
+            tg.close();
+        }
+    </script>
+</body>
+</html>
